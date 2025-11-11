@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Online MCQ Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+    }
+    h1 { text-align: center; }
+    .timer {
+      font-size: 20px;
+      font-weight: bold;
+      text-align: right;
+      margin-bottom: 20px;
+    }
+    .question {
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #fff;
+      border-radius: 5px;
+      box-shadow: 0 0 5px #ccc;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      margin-top: 20px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+    .result {
+      font-size: 22px;
+      margin-top: 30px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .answer-feedback {
+      margin-top: 10px;
+      font-size: 14px;
+      padding: 8px;
+      border-radius: 4px;
+    }
+    .correct { background-color: #d4edda; color: #155724; }
+    .wrong { background-color: #f8d7da; color: #721c24; }
+  </style>
+</head>
+<body>
+
+  <h1>Online MCQ Test - 230191601030</h1>
+  <div class="timer" id="timer">Time Left: 120s</div>
+
+  <form id="quizForm"></form>
+  <div class="result" id="result"></div>
+
+  <script>
+    // ✅ Questions stored compactly
+    const questions = [
+      { q: "What is the smallest country in the world?", opts: ["Monaco", "Vatican City", "Nauru"], ans: 1 },
+      { q: "Who painted the Mona Lisa?", opts: ["Vincent Van Gogh", "Leonardo da Vinci", "Pablo Picasso"], ans: 1 },
+      { q: "What is the chemical symbol for Gold?", opts: ["Au", "Ag", "Go"], ans: 0 },
+      { q: "Which country hosted the 2016 Summer Olympics?", opts: ["China", "Brazil", "Russia"], ans: 1 },
+      { q: "What is the largest organ in the human body?", opts: ["Liver", "Skin", "Heart"], ans: 1 },
+      { q: "What year did the first man land on the moon?", opts: ["1965", "1969", "1972"], ans: 1 },
+      { q: "What is the capital of Japan?", opts: ["Kyoto", "Tokyo", "Osaka"], ans: 1 },
+      { q: "Which planet is known as the Red Planet?", opts: ["Venus", "Mars", "Jupiter"], ans: 1 },
+      { q: "Who is known as the Father of Computers?", opts: ["Charles Babbage", "Alan Turing", "Bill Gates"], ans: 0 },
+      { q: "What is the boiling point of water at sea level?", opts: ["90°C", "100°C", "110°C"], ans: 1 }
+    ];
+
+    // ✅ Dynamically generate HTML for questions
+    const quizForm = document.getElementById("quizForm");
+    questions.forEach((q, i) => {
+      const div = document.createElement("div");
+      div.className = "question";
+      div.id = `q${i+1}-container`;
+      div.innerHTML = `<h3>${i+1}. ${q.q}</h3>` +
+        q.opts.map((opt, j) =>
+          `<label><input type="radio" name="q${i+1}" value="${j}"> ${opt}</label><br>`
+        ).join("");
+      quizForm.appendChild(div);
+    });
+
+    // ✅ Timer setup
+    let timeLeft = 120;
+    const timerElement = document.getElementById("timer");
+    const timer = setInterval(() => {
+      timeLeft--;
+      timerElement.textContent = `Time Left: ${timeLeft}s`;
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        submitQuiz();
+      }
+    }, 1000);
+
+    // ✅ Submit function
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Submit";
+    button.onclick = submitQuiz;
+    quizForm.appendChild(button);
+
+    function submitQuiz() {
+      clearInterval(timer);
+      let score = 0;
+
+      questions.forEach((q, i) => {
+        const key = `q${i+1}`;
+        const selected = document.querySelector(`input[name="${key}"]:checked`);
+        const userAns = selected ? parseInt(selected.value) : null;
+        const container = document.getElementById(`${key}-container`);
+        const old = container.querySelector(".answer-feedback");
+        if (old) old.remove();
+
+        const fb = document.createElement("div");
+        fb.className = "answer-feedback";
+        if (userAns === q.ans) {
+          fb.classList.add("correct");
+          fb.textContent = `Your answer: ${q.opts[userAns]} ✔ (Correct)`;
+          score++;
+        } else if (userAns === null) {
+          fb.classList.add("wrong");
+          fb.textContent = `You did not answer. Correct: ${q.opts[q.ans]}`;
+        } else {
+          fb.classList.add("wrong");
+          fb.textContent = `Your answer: ${q.opts[userAns]} ✘ | Correct: ${q.opts[q.ans]}`;
+        }
+        container.appendChild(fb);
+      });
+
+      document.getElementById("result").textContent = `You scored ${score} out of ${questions.length}`;
+      button.disabled = true;
+    }
+  </script>
+
+</body>
+</html>
+
